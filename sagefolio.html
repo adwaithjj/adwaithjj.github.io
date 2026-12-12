@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SageFolio is an educational research workspace for comparing user-entered or fictional practice data with simplified investing lenses.">
+  <meta name="theme-color" content="#f5f7f3">
+  <title>SageFolio | Educational Research Lab</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f7f3;
+      --surface: #fff;
+      --ink: #17241d;
+      --muted: #64736a;
+      --line: #dce5dc;
+      --forest: #143b2b;
+      --forest-dark: #0e2b20;
+      --green: #237b55;
+      --mint: #e8f4ec;
+      --gold: #f5e8bd;
+      --amber: #8c5a0a;
+      --red: #993d32;
+      --shadow: 0 16px 42px rgba(18, 50, 34, 0.08);
+      --radius: 16px;
+      --nav-height: 72px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-height) + 16px); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid #78aa7b;
+      outline-offset: 3px;
+    }
+    [hidden] { display: none !important; }
+    .wrap { width: min(1200px, calc(100% - 40px)); margin: 0 auto; }
+    .skip-link {
+      position: fixed;
+      z-index: 100;
+      top: 8px;
+      left: 8px;
+      padding: 9px 13px;
+      transform: translateY(-160%);
+      border-radius: 8px;
+      background: var(--gold);
+      color: var(--ink);
+      font-weight: 800;
+    }
+    .skip-link:focus { transform: none; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+    .topbar {
+      position: sticky;
+      z-index: 30;
+      top: 0;
+      min-height: var(--nav-height);
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(14px);
+    }
+    .topbar-inner {
+      display: flex;
+      min-height: var(--nav-height);
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(140deg, #287853, var(--forest-dark));
+      color: white;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+    .brand strong { display: block; color: var(--ink); font-size: 15px; letter-spacing: -0.4px; }
+    .brand small { display: block; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .nav-tools { display: flex; align-items: center; gap: 12px; }
+    .home-link { color: var(--muted); font-size: 11px; font-weight: 750; text-decoration: none; white-space: nowrap; }
+    .home-link:hover { color: var(--forest); }
+    .tab-nav { display: flex; align-items: center; gap: 4px; overflow-x: auto; }
+    .tab-button {
+      padding: 9px 11px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: #536258;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .tab-button:hover { background: #f0f4ef; }
+    .tab-button[aria-selected="true"] { background: var(--forest-dark); color: white; }
+    .tab-button .badge {
+      display: inline-grid;
+      min-width: 17px;
+      height: 17px;
+      margin-left: 3px;
+      place-items: center;
+      border-radius: 999px;
+      background: #d7eddd;
+      color: var(--forest);
+      font-size: 9px;
+    }
+    .page { padding: 26px 0 70px; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 20px;
+      padding: 23px 26px;
+      border-radius: 19px;
+      background:
+        radial-gradient(circle at 90% 15%, rgba(116, 179, 132, .2), transparent 30%),
+        linear-gradient(120deg, #102c21, #1a4a34);
+      color: white;
+      box-shadow: var(--shadow);
+    }
+    .eyebrow { color: #b6dfbc; font-size: 9px; font-weight: 850; letter-spacing: 1.5px; text-transform: uppercase; }
+    .hero h1 { margin: 7px 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 4vw, 39px); font-weight: 500; letter-spacing: -1px; line-height: 1.1; }
+    .hero p { max-width: 700px; margin: 0; color: #d0dfd2; font-size: 12px; }
+    .hero-stats { display: flex; gap: 9px; }
+    .hero-stat { min-width: 92px; padding: 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; background: rgba(255,255,255,.07); text-align: center; }
+    .hero-stat strong { display: block; color: #c3ecb4; font-family: Georgia, serif; font-size: 23px; font-weight: 500; }
+    .hero-stat span { display: block; color: #d0dfd2; font-size: 8px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+    .alert {
+      display: flex;
+      align-items: start;
+      gap: 10px;
+      margin: 0 0 18px;
+      padding: 12px 14px;
+      border: 1px solid #e8d69e;
+      border-radius: 11px;
+      background: #fff9e8;
+      color: #5d4c22;
+      font-size: 10px;
+    }
+    .alert strong { color: #403514; }
+    .alert-icon {
+      display: grid;
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--gold);
+      font-size: 10px;
+      font-weight: 900;
+    }
+    .tab-panel { display: grid; gap: 18px; }
+    .panel {
+      padding: 19px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 6px 20px rgba(18,50,34,.04);
+    }
+    .panel-head { display: flex; align-items: start; justify-content: space-between; gap: 14px; margin-bottom: 15px; }
+    .panel-head h2, .panel-head h3 { margin: 0 0 4px; color: var(--ink); font-size: 16px; letter-spacing: -.4px; }
+    .panel-head p { margin: 0; color: var(--muted); font-size: 10px; }
+    .section-label { display: block; margin-bottom: 5px; color: var(--green); font-size: 9px; font-weight: 850; letter-spacing: 1.3px; text-transform: uppercase; }
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(190px, 1.2fr) repeat(3, minmax(140px, .8fr));
+      gap: 11px;
+    }
+    .field { display: grid; gap: 5px; }
+    .field label, .field-label { color: #48594d; font-size: 9px; font-weight: 850; letter-spacing: .3px; }
+    .field input, .field select {
+      width: 100%;
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid #d5dfd5;
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+      font-size: 10px;
+    }
+    .field input::placeholder { color: #8b988e; }
+    .filter-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #edf1ec; color: var(--muted); font-size: 9px; }
+    .filter-foot strong { color: var(--ink); }
+    .text-button { padding: 4px 0; border: 0; background: transparent; color: var(--green); cursor: pointer; font-size: 9px; font-weight: 850; }
+    .asset-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .asset-card { display: flex; min-height: 234px; flex-direction: column; padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: white; }
+    .asset-card-top { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+    .asset-card h3 { margin: 0; overflow-wrap: anywhere; color: var(--ink); font-size: 12px; line-height: 1.35; }
+    .ticker { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; font-weight: 750; letter-spacing: .3px; }
+    .demo-tag { display: inline-flex; padding: 4px 6px; border-radius: 999px; background: #fff6db; color: #765a16; font-size: 8px; font-weight: 850; white-space: nowrap; }
+    .horizon-tag { display: inline-flex; padding: 4px 7px; border-radius: 999px; background: var(--mint); color: var(--forest); font-size: 8px; font-weight: 850; white-space: nowrap; }
+    .asset-meta { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0; }
+    .mini-tag { padding: 4px 6px; border: 1px solid #e3e9e1; border-radius: 999px; color: #546157; font-size: 8px; font-weight: 750; }
+    .asset-summary { margin: 0 0 10px; color: #526056; font-size: 9px; }
+    .match-block { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding: 10px; border-radius: 9px; background: #f3f6f1; }
+    .match-block span { display: block; color: var(--muted); font-size: 8px; }
+    .match-block strong { display: block; color: var(--ink); font-size: 11px; }
+    .match-block .match-number { color: var(--green); font-size: 15px; }
+    .metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 8px; text-align: center; }
+    .metric-row span { display: block; color: #8a968c; font-size: 7px; text-transform: uppercase; }
+    .metric-row strong { display: block; color: #3e4e42; font-size: 9px; }
+    .card-actions { display: flex; gap: 6px; margin-top: 10px; }
+    .button {
+      display: inline-flex;
+      min-height: 34px;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 9px;
+      font-weight: 850;
+      text-decoration: none;
+    }
+    .button-primary { background: var(--forest-dark); color: white; }
+    .button-primary:hover { background: #22563c; }
+    .button-secondary { border-color: var(--line); background: white; color: var(--ink); }
+    .button-secondary:hover { background: #f5f8f4; }
+    .card-actions .button { flex: 1; }
+    .empty-state { grid-column: 1 / -1; padding: 27px 15px; border: 1px dashed #cbd9cc; border-radius: 12px; color: var(--muted); font-size: 11px; text-align: center; }
+    .split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(270px, .95fr); gap: 14px; align-items: start; }
+    .input-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .input-grid .field { margin-bottom: 4px; }
+    .field-hint { display: block; margin-top: 2px; color: #849087; font-size: 8px; font-weight: 500; }
+    .form-note { margin: 10px 0; color: var(--muted); font-size: 9px; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .form-message { min-height: 16px; margin: 7px 0 0; color: var(--red); font-size: 9px; }
+    .result-box { padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: #f8faf7; }
+    .result-box h3 { margin: 0 0 5px; font-size: 13px; }
+    .result-box p { margin: 0; color: var(--muted); font-size: 9px; }
+    .score-list { display: grid; gap: 8px; margin-top: 12px; }
+    .score-item { padding: 9px; border: 1px solid #e2e8e0; border-radius: 9px; background: white; }
+    .score-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .score-head strong { font-size: 9px; }
+    .score-head span { color: var(--green); font-size: 9px; font-weight: 900; }
+    .score-track { height: 5px; overflow: hidden; margin: 5px 0; border-radius: 99px; background: #e8ede7; }
+    .score-fill { height: 100%; border-radius: inherit; background: #55936a; }
+    .check-list { display: flex; flex-wrap: wrap; gap: 4px; }
+    .check-chip { padding: 3px 5px; border-radius: 5px; background: #edf5ed; color: #376244; font-size: 7px; }
+    .check-chip.fail { background: #fbefec; color: #8c4537; }
+    .result-caution { margin-top: 10px !important; padding-top: 9px; border-top: 1px solid #e3e8e2; }
+    .preset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0 0 12px; }
+    .preset-button { padding: 5px 8px; border: 1px solid #dce6db; border-radius: 999px; background: #f6f9f5; color: var(--forest); cursor: pointer; font-size: 8px; font-weight: 800; }
+    .preset-button:hover { background: var(--mint); }
+    .watchlist-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .watchlist-grid { display: grid; gap: 9px; }
+    .watch-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: white; }
+    .watch-card h3 { margin: 0; font-size: 11px; }
+    .watch-card p { margin: 3px 0 0; color: var(--muted); font-size: 8px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 13px; }
+    .stat-card { padding: 11px; border: 1px solid var(--line); border-radius: 10px; background: #f8faf7; }
+    .stat-card strong { display: block; color: var(--forest); font-family: Georgia, serif; font-size: 22px; font-weight: 500; }
+    .stat-card span { display: block; color: var(--muted); font-size: 8px; }
+    .legend-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+    .legend-card { padding: 15px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+    .legend-icon { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 9px; background: var(--mint); color: var(--forest); font-family: Georgia, serif; font-size: 13px; font-weight: 800; }
+    .legend-card h3 { margin: 10px 0 4px; font-family: Georgia, serif; font-size: 16px; font-weight: 500; }
+    .legend-card .legend-type { color: var(--green); font-size: 8px; font-weight: 850; letter-spacing: .7px; text-transform: uppercase; }
+    .legend-card p { margin: 7px 0 0; color: #59665c; font-size: 9px; }
+    .legend-note { margin-top: 12px; padding: 11px; border-radius: 9px; background: #f1f5ee; color: #536054; font-size: 9px; }
+    .manual-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .manual-step { display: grid; grid-template-columns: 25px 1fr; gap: 9px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+    .step-number { display: grid; width: 23px; height: 23px; place-items: center; border-radius: 50%; background: var(--forest); color: white; font-size: 8px; font-weight: 850; }
+    .manual-step h3 { margin: 1px 0 3px; font-size: 10px; }
+    .manual-step p { margin: 0; color: var(--muted); font-size: 8px; }
+    .advisory-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 14px; }
+    .quiz { display: grid; gap: 10px; }
+    .quiz-result { min-height: 85px; margin-top: 3px; padding: 13px; border-radius: 10px; background: var(--forest-dark); color: white; }
+    .quiz-result strong { display: block; margin-bottom: 4px; color: #cbe8c5; font-size: 11px; }
+    .quiz-result p { margin: 0; color: #d4dfd4; font-size: 9px; }
+    .risk-list { display: grid; gap: 8px; margin: 0; padding-left: 16px; color: #536056; font-size: 9px; }
+    .risk-warning { margin-top: 12px; padding: 12px; border: 1px solid #ecd7aa; border-radius: 10px; background: #fff8e8; color: #5c4c2b; font-size: 9px; }
+    .storage-message { margin-bottom: 12px; padding: 10px; border: 1px solid #e5b3a5; border-radius: 9px; background: #fff0ec; color: #783e31; font-size: 9px; }
+    footer { padding: 18px 0; border-top: 1px solid var(--line); background: white; color: var(--muted); font-size: 8px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    footer a { color: var(--green); font-weight: 800; text-decoration: none; }
+    @media (max-width: 900px) {
+      .topbar-inner { align-items: start; flex-direction: column; gap: 8px; padding: 10px 0; }
+      .topbar { --nav-height: auto; }
+      .nav-tools { width: 100%; justify-content: space-between; }
+      .tab-nav { flex: 1; }
+      .asset-grid, .legend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 28px, 520px); }
+      .page { padding-top: 16px; }
+      .hero { grid-template-columns: 1fr; padding: 18px; }
+      .hero-stats { justify-content: start; }
+      .hero-stat { min-width: 78px; }
+      .nav-tools { align-items: start; flex-direction: column-reverse; gap: 5px; }
+      .tab-nav { width: calc(100vw - 28px); }
+      .filters, .asset-grid, .legend-grid, .split, .advisory-grid, .manual-grid { grid-template-columns: 1fr; }
+      .panel { padding: 14px; }
+      .filter-foot, .footer-inner { align-items: start; flex-direction: column; }
+      .input-grid { grid-template-columns: 1fr 1fr; }
+      .watch-card { align-items: start; flex-direction: column; }
+      .watchlist-controls { width: 100%; }
+      .watchlist-controls .button { flex: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to SageFolio tools</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="sagefolio.html" aria-label="SageFolio research lab home">
+        <span class="brand-mark" aria-hidden="true">SF</span>
+        <span><strong>SageFolio</strong><small>Educational research lab</small></span>
+      </a>
+      <div class="nav-tools">
+        <nav class="tab-nav" aria-label="SageFolio sections" role="tablist">
+          <button class="tab-button" id="nav-screener" type="button" role="tab" aria-selected="true" aria-controls="tab-screener" data-tab="screener">Screener</button>
+          <button class="tab-button" id="nav-analyzer" type="button" role="tab" aria-selected="false" aria-controls="tab-analyzer" data-tab="analyzer">Custom analyzer</button>
+          <button class="tab-button" id="nav-watchlist" type="button" role="tab" aria-selected="false" aria-controls="tab-watchlist" data-tab="watchlist">My review list <span class="badge" id="watchlist-count">0</span></button>
+          <button class="tab-button" id="nav-legends" type="button" role="tab" aria-selected="false" aria-controls="tab-legends" data-tab="legends">Philosophies</button>
+          <button class="tab-button" id="nav-advisory" type="button" role="tab" aria-selected="false" aria-controls="tab-advisory" data-tab="advisory">Risk reflection</button>
+          <button class="tab-button" id="nav-manual" type="button" role="tab" aria-selected="false" aria-controls="tab-manual" data-tab="manual">Manual</button>
+        </nav>
+        <a class="home-link" href="index.html">Back to portfolio</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap page" id="main">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <span class="eyebrow">A framework for asking better questions</span>
+        <h1 id="page-title">Explore a philosophy.<br>Verify the evidence yourself.</h1>
+        <p>SageFolio compares practice cases or figures you enter with simplified investing lenses. It is a rule-based educational tool, not an AI model, market feed, stock recommendation service, or financial adviser.</p>
+      </div>
+      <div class="hero-stats" aria-label="Included educational lenses and time categories">
+        <div class="hero-stat"><strong>06</strong><span>lenses</span></div>
+        <div class="hero-stat"><strong>03</strong><span>time buckets</span></div>
+      </div>
+    </section>
+
+    <div class="alert" role="note">
+      <span class="alert-icon" aria-hidden="true">!</span>
+      <div><strong>Data and advice notice.</strong> SageFolio has no live quotes or market data. Screener figures are synthetic practice values for fictional cases; custom figures come from you and are not verified. Scores only summarize the checklist logic shown here. Horizon buckets are illustrative, never “best” or guaranteed holding periods.</div>
+    </div>
+    <div class="storage-message" id="storage-message" role="alert" hidden></div>
+
+    <section class="tab-panel" id="tab-screener" role="tabpanel" aria-labelledby="nav-screener">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <span class="section-label">Practice screener</span>
+            <h2>Fictional profiles, transparent criteria</h2>
+            <p>These are made-up scenarios with synthetic figures, not real securities or current issuer data.</p>
+          </div>
+        </div>
+        <div class="filters">
+          <div class="field">
+            <label for="filter-search">Search practice profile</label>
+            <input id="filter-search" type="search" placeholder="Search a name or demo ID">
+          </div>
+          <div class="field">
+            <label for="filter-lens">Lens with highest overlap</label>
+            <select id="filter-lens">
+              <option value="all">All six lenses</option>
+              <option value="buffett">Buffett-inspired</option>
+              <option value="lynch">Lynch-inspired</option>
+              <option value="bogle">Bogle-inspired</option>
+              <option value="graham">Graham-inspired</option>
+              <option value="fisher">Fisher-inspired</option>
+              <option value="oneil">O'Neil-inspired</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-horizon">Research bucket</label>
+            <select id="filter-horizon">
+              <option value="all">All buckets</option>
+              <option value="Long-Term">Long-term · 5+ years</option>
+              <option value="Medium-Term">Medium-term · 1–5 years</option>
+              <option value="Short-Term">Short-term · under 1 year</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-sort">Order profiles by</label>
+            <select id="filter-sort">
+              <option value="score">Checklist overlap</option>
+              <option value="yearsDesc">Longer research bucket</option>
+              <option value="yearsAsc">Shorter research bucket</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-foot">
+          <span>Showing <strong id="screener-count">0</strong> fictional practice profiles.</span>
+          <button class="text-button" type="button" data-open-tab="analyzer">Enter my own research figures</button>
+        </div>
+      </div>
+      <div class="asset-grid" id="asset-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="tab-panel" id="tab-analyzer" role="tabpanel" aria-labelledby="nav-analyzer" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <span class="section-label">Custom research</span>
+            <h2>Compare figures you provide</h2>
+            <p>Nothing is fetched automatically. Verify the security, units, reporting period, and source date before entering values.</p>
+          </div>
+        </div>
+        <div class="preset-row" aria-label="Load synthetic practice presets">
+          <span class="field-label">Synthetic practice inputs:</span>
+          <button class="preset-button" type="button" data-preset="buffett">Quality scenario</button>
+          <button class="preset-button" type="button" data-preset="oneil">Momentum scenario</button>
+          <button class="preset-button" type="button" data-preset="graham">Value scenario</button>
+          <button class="preset-button" type="button" data-preset="bogle">Index fund scenario</button>
+        </div>
+        <div class="split">
+          <form id="analysis-form" class="panel" style="padding:14px;box-shadow:none;background:#f9fbf8">
+            <div class="input-grid">
+              <div class="field">
+                <label for="in-name">Research label</label>
+                <input id="in-name" type="text" maxlength="70" placeholder="Name this note" required>
+              </div>
+              <div class="field">
+                <label for="in-ticker">Ticker or ID (optional)</label>
+                <input id="in-ticker" type="text" maxlength="20" placeholder="Enter manually">
+              </div>
+              <div class="field">
+                <label for="in-type">Asset type</label>
+                <select id="in-type">
+                  <option value="Stock">Individual stock</option>
+                  <option value="ETF">Broad index fund / ETF</option>
+                  <option value="Other">Other fund / asset</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="in-diversified">Broadly diversified?</label>
+                <select id="in-diversified">
+                  <option value="no">Not established / no</option>
+                  <option value="yes">Yes, based on a source I checked</option>
+                </select>
+              </div>
+              <div class="field"><label for="in-pe">P/E ratio</label><input id="in-pe" type="number" min="0" step="0.1" required></div>
+              <div class="field"><label for="in-pb">Price / book</label><input id="in-pb" type="number" min="0" step="0.1" required></div>
+              <div class="field"><label for="in-peg">PEG ratio</label><input id="in-peg" type="number" min="0" step="0.05" required></div>
+              <div class="field"><label for="in-roe">ROE (%)</label><input id="in-roe" type="number" step="0.5" required></div>
+              <div class="field"><label for="in-growth">Earnings growth (%)</label><input id="in-growth" type="number" step="0.5" required></div>
+              <div class="field"><label for="in-de">Debt / equity</label><input id="in-de" type="number" min="0" step="0.05" required></div>
+              <div class="field"><label for="in-margin">Net margin (%)</label><input id="in-margin" type="number" step="0.5" required></div>
+              <div class="field"><label for="in-cr">Current ratio</label><input id="in-cr" type="number" min="0" step="0.1" required></div>
+              <div class="field"><label for="in-er">Expense ratio (%)</label><input id="in-er" type="number" min="0" step="0.01" required></div>
+              <div class="field"><label for="in-moat">Business advantage (your 1–10 estimate)</label><input id="in-moat" type="number" min="1" max="10" step="1" required></div>
+              <div class="field"><label for="in-rnd">R&amp;D emphasis (your 1–10 estimate)</label><input id="in-rnd" type="number" min="1" max="10" step="1" required></div>
+              <div class="field"><label for="in-mom">Momentum (your 1–100 estimate)</label><input id="in-mom" type="number" min="1" max="100" step="1" required></div>
+            </div>
+            <p class="form-note">Figures should be normalized and source-checked by you. These simplified thresholds are app-created teaching examples, not exact rules from the named investors.</p>
+            <div class="form-actions">
+              <button class="button button-primary" type="submit">Run educational comparison</button>
+              <button class="button button-secondary" id="save-custom" type="button" disabled>Save to review list</button>
+            </div>
+            <p class="form-message" id="analysis-message" role="status" aria-live="polite"></p>
+          </form>
+          <div class="result-box" id="analysis-output" aria-live="polite">
+            <h3>No analysis yet</h3>
+            <p>Load a synthetic preset or enter source-checked figures, then run the comparison. Scores describe checklist overlap only, not quality, suitability, or expected return.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-watchlist" role="tabpanel" aria-labelledby="nav-watchlist" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <span class="section-label">My review list</span>
+            <h2>Notes you chose to revisit</h2>
+            <p>Saved locally in this browser only. This is not a brokerage portfolio or a suggested allocation.</p>
+          </div>
+          <div class="watchlist-controls">
+            <button class="button button-secondary" id="clear-watchlist" type="button">Clear review list</button>
+          </div>
+        </div>
+        <div class="stat-grid" id="watchlist-stats"></div>
+        <div class="watchlist-grid" id="watchlist-items"></div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-legends" role="tabpanel" aria-labelledby="nav-legends" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <span class="section-label">Philosophies playbook</span>
+            <h2>Six lenses, not six approvals</h2>
+            <p>These short summaries are educational interpretations, not exact formulas, endorsements, or portfolios belonging to the named investors.</p>
+          </div>
+        </div>
+        <div class="legend-grid" id="legend-grid"></div>
+        <div class="legend-note"><strong>About the heuristics:</strong> The numeric thresholds in this app are simplified teaching choices. Investors may use different criteria, adapt them to industries, and change their views over time. Do not treat a score or lens match as a buy, sell, hold, or price target.</div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-advisory" role="tabpanel" aria-labelledby="nav-advisory" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <span class="section-label">Risk reflection</span>
+            <h2>Think about constraints before ideas</h2>
+            <p>This reflection does not create an investor profile, recommend an asset mix, or decide what is suitable for you.</p>
+          </div>
+        </div>
+        <div class="advisory-grid">
+          <div class="quiz">
+            <div class="field">
+              <label for="quiz-horizon">When might you need this money?</label>
+              <select id="quiz-horizon">
+                <option value="short">Within about a year</option>
+                <option value="medium">In 1–5 years</option>
+                <option value="long">More than 5 years away</option>
+                <option value="unsure">I am not sure yet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="quiz-drawdown">How would a sharp decline affect your plans?</label>
+              <select id="quiz-drawdown">
+                <option value="need">It could disrupt essential plans</option>
+                <option value="stress">It would be stressful; I need time to think</option>
+                <option value="review">I could pause and review the evidence</option>
+                <option value="unsure">I have not experienced one</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="quiz-time">How much time can you realistically spend researching?</label>
+              <select id="quiz-time">
+                <option value="little">Very little</option>
+                <option value="some">Some, on a regular schedule</option>
+                <option value="much">Substantial time, if I choose</option>
+                <option value="unsure">Not sure</option>
+              </select>
+            </div>
+            <div class="quiz-result" id="quiz-result" aria-live="polite">
+              <strong>Reflection</strong>
+              <p>Answer the questions to see general considerations, not a recommendation.</p>
+            </div>
+          </div>
+          <div>
+            <h3 style="margin:0 0 10px;font-size:13px">Questions worth checking</h3>
+            <ul class="risk-list">
+              <li>Is the information current, primary, and about the exact instrument you are considering?</li>
+              <li>Could a loss interfere with near-term needs, emergency savings, or debt obligations?</li>
+              <li>Does your overall portfolio already have concentration, currency, sector, or liquidity risk?</li>
+              <li>Have you checked fees, taxes, product documents, and local regulations?</li>
+              <li>For a short-term trade, what could invalidate the thesis, and could you tolerate a rapid loss?</li>
+              <li>Would a qualified, appropriately licensed professional help with your personal circumstances?</li>
+            </ul>
+            <div class="risk-warning"><strong>Risk disclosure:</strong> Investing can result in partial or total loss of capital. Short-term trading can involve rapid losses, gaps, liquidity constraints, fees, and tax consequences. Diversification may reduce some risks but cannot eliminate market loss. No outcome is guaranteed; past performance does not predict future results.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-manual" role="tabpanel" aria-labelledby="nav-manual" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <span class="section-label">User manual</span>
+            <h2>How to use SageFolio</h2>
+            <p>A guide to the tool's data, categories, and limitations.</p>
+          </div>
+        </div>
+        <div class="manual-grid">
+          <article class="manual-step"><span class="step-number">1</span><div><h3>Explore the screener</h3><p>Browse fictional practice cases. Filters help compare their checklist results; they do not surface verified or current stock picks.</p></div></article>
+          <article class="manual-step"><span class="step-number">2</span><div><h3>Enter your own figures</h3><p>Use the analyzer only after checking a reliable source and noting its period. SageFolio does not connect to brokers, exchanges, finance sites, or APIs.</p></div></article>
+          <article class="manual-step"><span class="step-number">3</span><div><h3>Read the criteria</h3><p>Each lens shows the simple pass/fail thresholds used for its score. Scores count matching criteria; they are not probabilities, quality grades, or recommendations.</p></div></article>
+          <article class="manual-step"><span class="step-number">4</span><div><h3>Interpret the horizon</h3><p>Short-, medium-, and long-term labels are app-defined research buckets, not the “best” period to hold an asset or a promise about when a thesis will work. If lenses tie, the first listed lens determines the bucket.</p></div></article>
+          <article class="manual-step"><span class="step-number">5</span><div><h3>Save a review note</h3><p>Items you save to My review list stay in local browser storage on this device. Clearing browser data can remove them; do not save sensitive personal information.</p></div></article>
+          <article class="manual-step"><span class="step-number">6</span><div><h3>Recheck your sources</h3><p>Business conditions, prices, accounting, and fund costs change. The app cannot verify your inputs or refresh them; revisit sources before relying on your notes.</p></div></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>SageFolio · educational research workspace · no live market data</span>
+      <span><a href="index.html">Portfolio</a> · <a href="investor-research.html">Margin research studio</a></span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "sagefolio-review-list-v1";
+      const LENSES = {
+        buffett: {
+          name: "Buffett-inspired",
+          title: "Business quality and valuation",
+          summary: "Consider whether the business is understandable, financially resilient, and supported by evidence of durable economics; examine price assumptions separately.",
+          criteria: [
+            ["ROE at or above 15%", (s) => s.roe >= 15],
+            ["Debt/equity at or below 0.5", (s) => s.de <= 0.5],
+            ["Net margin at or above 12%", (s) => s.margin >= 12],
+            ["Advantage estimate at or above 7/10", (s) => s.moat >= 7],
+            ["P/E at or below 26", (s) => s.pe > 0 && s.pe <= 26]
+          ]
+        },
+        lynch: {
+          name: "Lynch-inspired",
+          title: "Understandable growth and valuation",
+          summary: "Test a company-specific growth idea against reported results, valuation assumptions, and the risk that the story changes.",
+          criteria: [
+            ["Growth estimate between 10% and 40%", (s) => s.growth >= 10 && s.growth <= 40],
+            ["PEG at or below 1.5", (s) => s.peg > 0 && s.peg <= 1.5],
+            ["Debt/equity at or below 1.0", (s) => s.de <= 1],
+            ["Current ratio at or above 1.2", (s) => s.cr >= 1.2],
+            ["Advantage estimate at or above 5/10", (s) => s.moat >= 5]
+          ]
+        },
+        bogle: {
+          name: "Bogle-inspired",
+          title: "Diversification and cost awareness",
+          summary: "A broad index-oriented portfolio lens, not an individual-stock-picking formula. Verify breadth, fund structure, and fees from current documents.",
+          criteria: [
+            ["Asset type is a fund / ETF", (s) => s.type === "ETF"],
+            ["Broad diversification is documented", (s) => s.diversified],
+            ["Expense ratio at or below 0.20%", (s) => s.er >= 0 && s.er <= 0.2],
+            ["A long-horizon plan is considered", (s) => s.type === "ETF" && s.diversified]
+          ]
+        },
+        graham: {
+          name: "Graham-inspired",
+          title: "Value questions and financial resilience",
+          summary: "Use valuation and balance-sheet checks as prompts, not as a complete intrinsic-value analysis or a guarantee of a margin of safety.",
+          criteria: [
+            ["P/E at or below 15", (s) => s.pe > 0 && s.pe <= 15],
+            ["Price/book at or below 1.5", (s) => s.pb > 0 && s.pb <= 1.5],
+            ["P/E × price/book at or below 22.5", (s) => s.pe > 0 && s.pb > 0 && s.pe * s.pb <= 22.5],
+            ["Current ratio at or above 1.5", (s) => s.cr >= 1.5],
+            ["Debt/equity at or below 0.5", (s) => s.de <= 0.5]
+          ]
+        },
+        fisher: {
+          name: "Fisher-inspired",
+          title: "Research, innovation, and growth",
+          summary: "Study the business, its ability to develop products, management, and evidence for sustainable growth rather than relying on a narrative alone.",
+          criteria: [
+            ["Growth estimate at or above 12%", (s) => s.growth >= 12],
+            ["R&D emphasis at or above 6/10", (s) => s.rnd >= 6],
+            ["Net margin at or above 12%", (s) => s.margin >= 12],
+            ["Advantage estimate at or above 7/10", (s) => s.moat >= 7]
+          ]
+        },
+        oneil: {
+          name: "O'Neil-inspired",
+          title: "Momentum and earnings checks",
+          summary: "A simplified momentum lens. It cannot identify a reliable entry, exit, stop level, or suitable trading strategy.",
+          criteria: [
+            ["Momentum estimate at or above 75/100", (s) => s.mom >= 75],
+            ["Growth estimate at or above 15%", (s) => s.growth >= 15],
+            ["ROE at or above 15%", (s) => s.roe >= 15],
+            ["Advantage estimate at or above 6/10", (s) => s.moat >= 6]
+          ]
+        }
+      };
+
+      const SAMPLES = [
+        { id: "CASE-Q", ticker: "CASE-Q", name: "Cedar Grove Works (practice)", type: "Stock", diversified: false, sector: "Practice quality case", pe: 21, pb: 3.2, peg: 1.3, roe: 19, growth: 13, de: 0.35, margin: 17, cr: 1.9, er: 0, moat: 8, rnd: 6, mom: 69, summary: "Fictional scenario with synthetic values for exploring quality and valuation questions." },
+        { id: "CASE-G", ticker: "CASE-G", name: "Northstar Growth Lab (practice)", type: "Stock", diversified: false, sector: "Practice growth case", pe: 24, pb: 4.1, peg: 1.1, roe: 17, growth: 24, de: 0.75, margin: 14, cr: 1.6, er: 0, moat: 7, rnd: 5, mom: 82, summary: "Fictional scenario with synthetic values; its growth story is not a real company claim." },
+        { id: "CASE-I", ticker: "CASE-I", name: "Open Meadow Index Fund (practice)", type: "ETF", diversified: true, sector: "Practice index fund", pe: 20, pb: 3.4, peg: 1.6, roe: 10, growth: 8, de: 0.1, margin: 10, cr: 1.4, er: 0.08, moat: 4, rnd: 4, mom: 60, summary: "Fictional broad-index fund scenario. The fee and all other figures are synthetic." },
+        { id: "CASE-V", ticker: "CASE-V", name: "Stonebridge Value Case (practice)", type: "Stock", diversified: false, sector: "Practice value case", pe: 12, pb: 1.3, peg: 0.9, roe: 13, growth: 8, de: 0.3, margin: 11, cr: 2.0, er: 0, moat: 5, rnd: 3, mom: 48, summary: "Fictional low-multiple scenario for learning why valuation ratios need context." },
+        { id: "CASE-R", ticker: "CASE-R", name: "Copper Fern Research (practice)", type: "Stock", diversified: false, sector: "Practice innovation case", pe: 29, pb: 5.2, peg: 1.6, roe: 18, growth: 20, de: 0.25, margin: 16, cr: 1.8, er: 0, moat: 8, rnd: 9, mom: 74, summary: "Fictional research-led business scenario with no real issuer or operating history." },
+        { id: "CASE-M", ticker: "CASE-M", name: "Tidepool Momentum Case (practice)", type: "Stock", diversified: false, sector: "Practice momentum case", pe: 32, pb: 6.5, peg: 2.2, roe: 20, growth: 28, de: 0.9, margin: 13, cr: 1.7, er: 0, moat: 7, rnd: 4, mom: 91, summary: "Fictional momentum scenario. Synthetic figures do not represent a tradable security." }
+      ];
+
+      const PRESETS = {
+        buffett: { name: "Practice quality scenario", ticker: "PRACTICE-Q", type: "Stock", diversified: false, pe: 21, pb: 3.2, peg: 1.3, roe: 19, growth: 13, de: 0.35, margin: 17, cr: 1.9, er: 0, moat: 8, rnd: 6, mom: 69 },
+        oneil: { name: "Practice momentum scenario", ticker: "PRACTICE-M", type: "Stock", diversified: false, pe: 32, pb: 6.5, peg: 2.2, roe: 20, growth: 28, de: 0.9, margin: 13, cr: 1.7, er: 0, moat: 7, rnd: 4, mom: 91 },
+        graham: { name: "Practice value scenario", ticker: "PRACTICE-V", type: "Stock", diversified: false, pe: 12, pb: 1.3, peg: 0.9, roe: 13, growth: 8, de: 0.3, margin: 11, cr: 2, er: 0, moat: 5, rnd: 3, mom: 48 },
+        bogle: { name: "Practice index fund scenario", ticker: "PRACTICE-I", type: "ETF", diversified: true, pe: 20, pb: 3.4, peg: 1.6, roe: 10, growth: 8, de: 0.1, margin: 10, cr: 1.4, er: 0.08, moat: 4, rnd: 4, mom: 60 }
+      };
+
+      let watchlist = [];
+      let latestCustom = null;
+      let storageAvailable = true;
+      const assetGrid = document.getElementById("asset-grid");
+
+      function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[char]);
+      }
+
+      function evaluateAsset(asset) {
+        const checks = {};
+        const scores = {};
+        Object.entries(LENSES).forEach(([key, lens]) => {
+          checks[key] = lens.criteria.map(([label, test]) => ({ label, passed: Boolean(test(asset)) }));
+          const passed = checks[key].filter((check) => check.passed).length;
+          scores[key] = Math.round((passed / checks[key].length) * 100);
+        });
+        const topScore = Math.max(...Object.values(scores));
+        const topLensKeys = Object.keys(scores).filter((key) => scores[key] === topScore);
+        const topLens = topLensKeys[0];
+        let horizon = "Long-Term";
+        let horizonLabel = "Long-term · 5+ years";
+        let durationOrder = 3;
+        let reason = "An app-defined long-horizon research bucket; revisit the evidence rather than holding to a fixed date.";
+
+        if (asset.type === "ETF" && asset.diversified) {
+          horizon = "Long-Term";
+          horizonLabel = "Long-term · 5+ years";
+          durationOrder = 3;
+          reason = "A broad fund may fit a long-term portfolio discussion; this label is not a recommendation.";
+        } else if (topLens === "oneil") {
+          horizon = "Short-Term";
+          horizonLabel = "Short-term · under 1 year";
+          durationOrder = 1;
+          reason = "A short-term research bucket. Momentum can reverse quickly; no holding period or stop level is prescribed.";
+        } else if (topLens === "graham" || topLens === "lynch") {
+          horizon = "Medium-Term";
+          horizonLabel = "Medium-term · 1–5 years";
+          durationOrder = 2;
+          reason = "An app-defined medium-horizon bucket, not a target date or expected time to profit.";
+        } else if (topLens === "buffett" || topLens === "fisher") {
+          horizon = "Long-Term";
+          horizonLabel = "Long-term · 5+ years";
+          durationOrder = 3;
+        }
+        return { checks, scores, topLens, topLensKeys, topScore, horizon, horizonLabel, durationOrder, reason };
+      }
+
+      function currentFilters() {
+        return {
+          search: document.getElementById("filter-search").value.trim().toLowerCase(),
+          lens: document.getElementById("filter-lens").value,
+          horizon: document.getElementById("filter-horizon").value,
+          sort: document.getElementById("filter-sort").value
+        };
+      }
+
+      function makeAssetCard(asset) {
+        const evaluation = evaluateAsset(asset);
+        const lensLabel = evaluation.topLensKeys.map((key) => LENSES[key].name).join(" / ");
+        const score = evaluation.topScore;
+        const saved = watchlist.some((item) => item.id === asset.id);
+        return `
+          <article class="asset-card">
+            <div class="asset-card-top">
+              <div><h3>${escapeHTML(asset.name)}</h3><span class="ticker">${escapeHTML(asset.ticker)} · ${escapeHTML(asset.sector)}</span></div>
+              <span class="demo-tag">FICTIONAL</span>
+            </div>
+            <div class="asset-meta">
+              <span class="mini-tag">${escapeHTML(asset.type === "ETF" ? "Practice fund" : "Practice stock")}</span>
+              <span class="horizon-tag">${escapeHTML(evaluation.horizonLabel)}</span>
+            </div>
+            <p class="asset-summary">${escapeHTML(asset.summary)}</p>
+            <div class="match-block">
+              <div><span>Highest checklist overlap</span><strong>${escapeHTML(lensLabel)}</strong></div>
+              <div style="text-align:right"><span>Criteria met</span><strong class="match-number">${score}%</strong></div>
+            </div>
+            <div class="metric-row" aria-label="Synthetic practice figures">
+              <div><span>P/E</span><strong>${escapeHTML(asset.pe)}</strong></div>
+              <div><span>PEG</span><strong>${escapeHTML(asset.peg)}</strong></div>
+              <div><span>ROE</span><strong>${escapeHTML(asset.roe)}%</strong></div>
+              <div><span>Momentum</span><strong>${escapeHTML(asset.mom)}/100</strong></div>
+            </div>
+            <div class="card-actions">
+              <button class="button button-secondary" type="button" data-inspect="${escapeHTML(asset.id)}">View criteria</button>
+              <button class="button ${saved ? "button-secondary" : "button-primary"}" type="button" data-save-sample="${escapeHTML(asset.id)}">${saved ? "Saved" : "Add to review list"}</button>
+            </div>
+          </article>`;
+      }
+
+      function renderScreener() {
+        const filters = currentFilters();
+        const profiles = SAMPLES.map((asset) => ({ asset, evaluation: evaluateAsset(asset) }))
+          .filter(({ asset, evaluation }) => {
+            const searchMatch = !filters.search || (asset.name + " " + asset.ticker + " " + asset.sector).toLowerCase().includes(filters.search);
+            const horizonMatch = filters.horizon === "all" || evaluation.horizon === filters.horizon;
+            const lensMatch = filters.lens === "all" || evaluation.topLensKeys.includes(filters.lens);
+            return searchMatch && horizonMatch && lensMatch;
+          })
+          .sort((a, b) => {
+            if (filters.sort === "yearsDesc") return b.evaluation.durationOrder - a.evaluation.durationOrder;
+            if (filters.sort === "yearsAsc") return a.evaluation.durationOrder - b.evaluation.durationOrder;
+            const scoreA = filters.lens === "all" ? a.evaluation.topScore : a.evaluation.scores[filters.lens];
+            const scoreB = filters.lens === "all" ? b.evaluation.topScore : b.evaluation.scores[filters.lens];
+            return scoreB - scoreA;
+          });
+        document.getElementById("screener-count").textContent = String(profiles.length);
+        assetGrid.innerHTML = profiles.length
+          ? profiles.map(({ asset }) => makeAssetCard(asset)).join("")
+          : '<div class="empty-state">No practice profiles match these filters. Try changing a filter or use the custom analyzer.</div>';
+      }
+
+      function parseCustomInputs() {
+        const fields = ["pe", "pb", "peg", "roe", "growth", "de", "margin", "cr", "er", "moat", "rnd", "mom"];
+        const numbers = {};
+        for (const field of fields) {
+          const raw = document.getElementById("in-" + field).value;
+          if (raw === "" || !Number.isFinite(Number(raw))) {
+            throw new Error("Enter a valid number for every metric before running the comparison.");
+          }
+          numbers[field] = Number(raw);
+        }
+        const name = document.getElementById("in-name").value.trim();
+        if (!name) throw new Error("Add a research label before running the comparison.");
+        if (numbers.moat < 1 || numbers.moat > 10 || numbers.rnd < 1 || numbers.rnd > 10 || numbers.mom < 1 || numbers.mom > 100) {
+          throw new Error("Keep the three estimate fields within their displayed scales.");
+        }
+        return {
+          id: "CUSTOM-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 28),
+          name,
+          ticker: document.getElementById("in-ticker").value.trim().toUpperCase(),
+          type: document.getElementById("in-type").value,
+          diversified: document.getElementById("in-diversified").value === "yes",
+          sector: "User-entered research",
+          summary: "User-entered metrics; not verified by SageFolio.",
+          ...numbers
+        };
+      }
+
+      function renderAnalysis(asset) {
+        const evaluation = evaluateAsset(asset);
+        const rows = Object.entries(LENSES).map(([key, lens]) => {
+          const checks = evaluation.checks[key];
+          const passed = checks.filter((check) => check.passed).length;
+          const score = evaluation.scores[key];
+          const checkHTML = checks.map((check) =>
+            `<span class="check-chip ${check.passed ? "" : "fail"}">${check.passed ? "✓ " : "• "}${escapeHTML(check.label)}</span>`
+          ).join("");
+          return `
+            <div class="score-item">
+              <div class="score-head"><strong>${escapeHTML(lens.name)} · ${escapeHTML(lens.title)}</strong><span>${passed}/${checks.length} criteria</span></div>
+              <div class="score-track" role="img" aria-label="${score}% of this checklist's thresholds met"><div class="score-fill" style="width:${score}%"></div></div>
+              <div class="check-list">${checkHTML}</div>
+            </div>`;
+        }).join("");
+        const topLabel = evaluation.topLensKeys.map((key) => LENSES[key].name).join(" / ");
+        const output = document.getElementById("analysis-output");
+        output.innerHTML = `
+          <div class="result-box">
+            <span class="section-label">Checklist comparison</span>
+            <h3>${escapeHTML(asset.name)} ${asset.ticker ? "· " + escapeHTML(asset.ticker) : ""}</h3>
+            <p>Highest overlap: <strong>${escapeHTML(topLabel)}</strong> (${evaluation.topScore}% of its simplified thresholds).</p>
+            <p style="margin-top:5px"><strong>Research bucket:</strong> ${escapeHTML(evaluation.horizonLabel)}. ${escapeHTML(evaluation.reason)}</p>
+            <p class="result-caution"><strong>This is not a recommendation, fair-value estimate, probability, or return forecast.</strong> The comparison only applies the listed app-created thresholds to your input. You are responsible for source verification.</p>
+          </div>
+          <div class="score-list">${rows}</div>`;
+        latestCustom = { asset, evaluation };
+        document.getElementById("save-custom").disabled = !storageAvailable;
+        document.getElementById("analysis-message").textContent = "";
+      }
+
+      function fillPreset(presetKey) {
+        const preset = PRESETS[presetKey];
+        if (!preset) return;
+        document.getElementById("in-name").value = preset.name;
+        document.getElementById("in-ticker").value = preset.ticker;
+        document.getElementById("in-type").value = preset.type;
+        document.getElementById("in-diversified").value = preset.diversified ? "yes" : "no";
+        ["pe", "pb", "peg", "roe", "growth", "de", "margin", "cr", "er", "moat", "rnd", "mom"].forEach((key) => {
+          document.getElementById("in-" + key).value = preset[key];
+        });
+        document.getElementById("analysis-message").textContent = "Synthetic practice values loaded; these do not describe a real issuer or fund.";
+        renderAnalysis({ ...preset, id: "PRESET-" + presetKey, sector: "Synthetic practice case", summary: "Fictional preset values, not verified market data." });
+      }
+
+      function showStorageError(message) {
+        storageAvailable = false;
+        const status = document.getElementById("storage-message");
+        status.textContent = message;
+        status.hidden = false;
+        document.getElementById("save-custom").disabled = true;
+      }
+
+      function loadWatchlist() {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error("Saved review-list data is not in the expected format.");
+        const valid = parsed.every((item) =>
+          item &&
+          typeof item.id === "string" &&
+          typeof item.name === "string" &&
+          typeof item.ticker === "string" &&
+          typeof item.horizon === "string" &&
+          typeof item.lensName === "string" &&
+          typeof item.savedAt === "string" && Number.isFinite(Date.parse(item.savedAt))
+        );
+        if (!valid) throw new Error("One or more saved entries are not in the expected format.");
+        return parsed;
+      }
+
+      function persistWatchlist(next) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          return true;
+        } catch (error) {
+          showStorageError("Your browser could not save the review list. Check storage settings or space; the list was not changed.");
+          return false;
+        }
+      }
+
+      function saveToWatchlist(asset, evaluation) {
+        if (!storageAvailable) return;
+        if (watchlist.some((item) => item.id === asset.id)) return;
+        const nextItem = {
+          id: asset.id,
+          name: asset.name,
+          ticker: asset.ticker || "",
+          horizon: evaluation.horizon,
+          horizonLabel: evaluation.horizonLabel,
+          lensName: evaluation.topLensKeys.map((key) => LENSES[key].name).join(" / "),
+          score: evaluation.topScore,
+          savedAt: new Date().toISOString()
+        };
+        const next = [nextItem, ...watchlist];
+        if (!persistWatchlist(next)) return;
+        watchlist = next;
+        renderWatchlist();
+        renderScreener();
+        document.getElementById("analysis-message").textContent = "Added to your local review list.";
+      }
+
+      function removeFromWatchlist(id) {
+        const next = watchlist.filter((item) => item.id !== id);
+        if (next.length === watchlist.length || !persistWatchlist(next)) return;
+        watchlist = next;
+        renderWatchlist();
+        renderScreener();
+      }
+
+      function renderWatchlist() {
+        document.getElementById("watchlist-count").textContent = String(watchlist.length);
+        const longCount = watchlist.filter((item) => item.horizon === "Long-Term").length;
+        const medCount = watchlist.filter((item) => item.horizon === "Medium-Term").length;
+        const shortCount = watchlist.filter((item) => item.horizon === "Short-Term").length;
+        document.getElementById("watchlist-stats").innerHTML = `
+          <div class="stat-card"><strong>${longCount}</strong><span>Long-term research bucket · 5+ years</span></div>
+          <div class="stat-card"><strong>${medCount}</strong><span>Medium-term research bucket · 1–5 years</span></div>
+          <div class="stat-card"><strong>${shortCount}</strong><span>Short-term research bucket · under 1 year</span></div>`;
+        const container = document.getElementById("watchlist-items");
+        container.innerHTML = watchlist.length ? watchlist.map((item) => `
+          <article class="watch-card">
+            <div>
+              <h3>${escapeHTML(item.name)} ${item.ticker ? "· " + escapeHTML(item.ticker) : ""}</h3>
+              <p>${escapeHTML(item.lensName)} · ${escapeHTML(item.horizonLabel)} · ${escapeHTML(item.score)}% checklist overlap at save time</p>
+              <p>Saved ${escapeHTML(new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(item.savedAt)))}</p>
+            </div>
+            <button class="button button-secondary" type="button" data-remove="${escapeHTML(item.id)}" aria-label="Remove ${escapeHTML(item.name)} from review list">Remove</button>
+          </article>`).join("") : '<div class="empty-state">Your review list is empty. Add a fictional profile or save your own analyzer result.</div>';
+      }
+
+      function renderLegends() {
+        const icon = { buffett: "B", lynch: "L", bogle: "J", graham: "G", fisher: "F", oneil: "O" };
+        document.getElementById("legend-grid").innerHTML = Object.entries(LENSES).map(([key, lens]) => `
+          <article class="legend-card">
+            <span class="legend-icon" aria-hidden="true">${icon[key]}</span>
+            <h3>${escapeHTML(lens.name.replace("-inspired", ""))}</h3>
+            <span class="legend-type">${escapeHTML(lens.title)}</span>
+            <p>${escapeHTML(lens.summary)}</p>
+          </article>`).join("");
+      }
+
+      function updateRiskReflection() {
+        const horizon = document.getElementById("quiz-horizon").value;
+        const drawdown = document.getElementById("quiz-drawdown").value;
+        const time = document.getElementById("quiz-time").value;
+        const points = [];
+        if (horizon === "short") points.push("Money needed soon may not fit assets that can fall sharply or take a long time to recover.");
+        if (horizon === "medium") points.push("For a 1–5 year goal, test whether a downturn or delayed sale would affect the goal.");
+        if (horizon === "long") points.push("A longer horizon does not remove market risk; consider whether you could stay with a plan through declines.");
+        if (horizon === "unsure") points.push("Clarify when the money might be needed before comparing volatile assets.");
+        if (drawdown === "need" || drawdown === "stress") points.push("Think about the size of loss you can tolerate without affecting essential plans.");
+        if (time === "little") points.push("A hands-off approach and broad diversification may be worth researching; compare costs and product documents.");
+        else if (time === "much") points.push("More research time does not ensure better outcomes; use primary sources and challenge your assumptions.");
+        else points.push("Set a realistic review routine and keep a record of sources and open questions.");
+        const result = document.getElementById("quiz-result");
+        result.innerHTML = `<strong>Consider these questions</strong><p>${points.map(escapeHTML).join(" ")}</p><p style="margin-top:6px"><strong>This is general education, not a personal allocation or recommendation.</strong></p>`;
+      }
+
+      document.querySelectorAll(".tab-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          const tab = button.dataset.tab;
+          document.querySelectorAll(".tab-panel").forEach((panel) => { panel.hidden = panel.id !== "tab-" + tab; });
+          document.querySelectorAll(".tab-button").forEach((navButton) => {
+            navButton.setAttribute("aria-selected", String(navButton === button));
+          });
+        });
+      });
+      document.querySelectorAll("[data-open-tab]").forEach((button) => {
+        button.addEventListener("click", () => document.getElementById("nav-" + button.dataset.openTab).click());
+      });
+      ["filter-search", "filter-lens", "filter-horizon", "filter-sort"].forEach((id) => {
+        document.getElementById(id).addEventListener(id === "filter-search" ? "input" : "change", renderScreener);
+      });
+      document.querySelectorAll("[data-preset]").forEach((button) => {
+        button.addEventListener("click", () => fillPreset(button.dataset.preset));
+      });
+      document.getElementById("analysis-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        try {
+          renderAnalysis(parseCustomInputs());
+        } catch (error) {
+          document.getElementById("analysis-message").textContent = error.message;
+        }
+      });
+      document.getElementById("save-custom").addEventListener("click", () => {
+        if (latestCustom) saveToWatchlist(latestCustom.asset, latestCustom.evaluation);
+      });
+      assetGrid.addEventListener("click", (event) => {
+        const inspectButton = event.target.closest("[data-inspect]");
+        const saveButton = event.target.closest("[data-save-sample]");
+        if (inspectButton) {
+          const asset = SAMPLES.find((item) => item.id === inspectButton.dataset.inspect);
+          if (asset) {
+            document.getElementById("nav-analyzer").click();
+            renderAnalysis(asset);
+            document.getElementById("analysis-message").textContent = "Showing a fictional practice profile; no real issuer data is represented.";
+          }
+        }
+        if (saveButton) {
+          const asset = SAMPLES.find((item) => item.id === saveButton.dataset.saveSample);
+          if (asset) saveToWatchlist(asset, evaluateAsset(asset));
+        }
+      });
+      document.getElementById("watchlist-items").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-remove]");
+        if (button) removeFromWatchlist(button.dataset.remove);
+      });
+      document.getElementById("clear-watchlist").addEventListener("click", () => {
+        if (!watchlist.length || !storageAvailable) return;
+        if (persistWatchlist([])) {
+          watchlist = [];
+          renderWatchlist();
+          renderScreener();
+        }
+      });
+      ["quiz-horizon", "quiz-drawdown", "quiz-time"].forEach((id) => {
+        document.getElementById(id).addEventListener("change", updateRiskReflection);
+      });
+
+      renderScreener();
+      renderLegends();
+      updateRiskReflection();
+      try {
+        watchlist = loadWatchlist();
+        renderWatchlist();
+      } catch (error) {
+        showStorageError("Saved review notes could not be loaded: " + error.message + " They have not been overwritten.");
+        document.getElementById("watchlist-items").textContent = "Saved data could not be loaded; the browser data was left unchanged.";
+      }
+    })();
+  </script>
+</body>
+</html>
