@@ -267,6 +267,13 @@
     .preset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0 0 12px; }
     .preset-button { padding: 5px 8px; border: 1px solid #dce6db; border-radius: 999px; background: #f6f9f5; color: var(--forest); cursor: pointer; font-size: 8px; font-weight: 800; }
     .preset-button:hover { background: var(--mint); }
+    .csv-import { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .8fr); gap: 9px 14px; align-items: center; margin: 0 0 14px; padding: 12px; border: 1px solid #dce6db; border-radius: 10px; background: #f8faf7; }
+    .csv-import h3 { margin: 0 0 3px; font-size: 10px; }
+    .csv-import p { margin: 0; color: var(--muted); font-size: 8px; }
+    .csv-import-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .csv-import-controls input, .csv-import-controls select { max-width: 100%; min-height: 32px; font-size: 9px; }
+    .csv-message { grid-column: 1 / -1; min-height: 12px; color: var(--muted); }
+    .csv-message.error { color: var(--red); }
     .watchlist-controls { display: flex; flex-wrap: wrap; gap: 8px; }
     .watchlist-grid { display: grid; gap: 9px; }
     .watch-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: white; }
@@ -322,6 +329,8 @@
       .watch-card { align-items: start; flex-direction: column; }
       .watchlist-controls { width: 100%; }
       .watchlist-controls .button { flex: 1; }
+      .csv-import { grid-template-columns: 1fr; }
+      .csv-message { grid-column: 1; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -370,7 +379,7 @@
 
     <div class="alert" role="note">
       <span class="alert-icon" aria-hidden="true">!</span>
-      <div><strong>Data and advice notice.</strong> SageFolio has no live quotes or market data. Screener figures are synthetic practice values for fictional cases; custom figures come from you and are not verified. Scores only summarize the checklist logic shown here. Horizon buckets are illustrative, never “best” or guaranteed holding periods.</div>
+      <div><strong>Data and advice notice.</strong> SageFolio has no live quotes or market data. Screener figures are synthetic practice values for fictional cases; manually entered and CSV-imported figures are user-supplied, not verified or refreshed. Scores only summarize the checklist logic shown here. Horizon buckets are illustrative, never “best” or guaranteed holding periods.</div>
     </div>
     <div class="storage-message" id="storage-message" role="alert" hidden></div>
 
@@ -442,6 +451,19 @@
           <button class="preset-button" type="button" data-preset="graham">Value scenario</button>
           <button class="preset-button" type="button" data-preset="bogle">Index fund scenario</button>
         </div>
+        <section class="csv-import" aria-labelledby="csv-import-title">
+          <div>
+            <h3 id="csv-import-title">Auto-fill from a CSV you downloaded</h3>
+            <p>Import a spreadsheet export from a source you trust. The file stays in this browser; SageFolio does not upload or verify it. Missing and judgment-based fields stay blank. Enter percentages as percentage points (15 means 15%); values are not rescaled.</p>
+          </div>
+          <div class="csv-import-controls">
+            <input id="csv-file" type="file" accept=".csv,text/csv" aria-label="Choose a financial metrics CSV file">
+            <select id="csv-row-select" aria-label="Choose a stock from the imported CSV" hidden></select>
+            <button class="button button-primary" id="csv-apply-row" type="button" hidden>Apply selected row</button>
+            <button class="button button-secondary" id="csv-template" type="button">Download CSV template</button>
+          </div>
+          <p class="csv-message" id="csv-message" role="status" aria-live="polite">Supports common headers such as ticker/symbol, P/E, P/B, ROE, EPS growth, debt/equity, net margin, and current ratio. Review units and reporting period before running analysis.</p>
+        </section>
         <div class="split">
           <form id="analysis-form" class="panel" style="padding:14px;box-shadow:none;background:#f9fbf8">
             <div class="input-grid">
@@ -452,6 +474,10 @@
               <div class="field">
                 <label for="in-ticker">Ticker or ID (optional)</label>
                 <input id="in-ticker" type="text" maxlength="20" placeholder="Enter manually">
+              </div>
+              <div class="field">
+                <label for="in-exchange">Exchange (optional)</label>
+                <input id="in-exchange" type="text" maxlength="12" placeholder="e.g. NSE or BSE">
               </div>
               <div class="field">
                 <label for="in-type">Asset type</label>
@@ -597,7 +623,7 @@
         </div>
         <div class="manual-grid">
           <article class="manual-step"><span class="step-number">1</span><div><h3>Explore the screener</h3><p>Browse fictional practice cases. Filters help compare their checklist results; they do not surface verified or current stock picks.</p></div></article>
-          <article class="manual-step"><span class="step-number">2</span><div><h3>Enter your own figures</h3><p>Use the analyzer only after checking a reliable source and noting its period. SageFolio does not connect to brokers, exchanges, finance sites, or APIs.</p></div></article>
+          <article class="manual-step"><span class="step-number">2</span><div><h3>Enter or import your figures</h3><p>Check a reliable source and reporting period. You can type values or import a CSV downloaded from a source you trust; the file is read locally and is not uploaded, verified, or refreshed by SageFolio.</p></div></article>
           <article class="manual-step"><span class="step-number">3</span><div><h3>Read the criteria</h3><p>Each lens shows the simple pass/fail thresholds used for its score. Scores count matching criteria; they are not probabilities, quality grades, or recommendations.</p></div></article>
           <article class="manual-step"><span class="step-number">4</span><div><h3>Interpret the horizon</h3><p>Short-, medium-, and long-term labels are app-defined research buckets, not the “best” period to hold an asset or a promise about when a thesis will work. If lenses tie, the first listed lens determines the bucket.</p></div></article>
           <article class="manual-step"><span class="step-number">5</span><div><h3>Save a review note</h3><p>Items you save to My review list stay in local browser storage on this device. Clearing browser data can remove them; do not save sensitive personal information.</p></div></article>
@@ -706,10 +732,37 @@
         graham: { name: "Practice value scenario", ticker: "PRACTICE-V", type: "Stock", diversified: false, pe: 12, pb: 1.3, peg: 0.9, roe: 13, growth: 8, de: 0.3, margin: 11, cr: 2, er: 0, moat: 5, rnd: 3, mom: 48 },
         bogle: { name: "Practice index fund scenario", ticker: "PRACTICE-I", type: "ETF", diversified: true, pe: 20, pb: 3.4, peg: 1.6, roe: 10, growth: 8, de: 0.1, margin: 10, cr: 1.4, er: 0.08, moat: 4, rnd: 4, mom: 60 }
       };
+      const CSV_ALIASES = {
+        name: ["company", "company name", "name", "security", "security name", "scrip name", "stock name"],
+        ticker: ["ticker", "symbol", "scrip", "scrip code", "security code", "ticker symbol"],
+        exchange: ["exchange", "market"],
+        type: ["asset type", "instrument type", "security type"],
+        diversified: ["diversified", "broadly diversified"],
+        pe: ["pe", "p/e", "stock p/e", "price earnings", "price to earnings", "price earnings ratio"],
+        pb: ["pb", "p/b", "price book", "price to book", "price to book value"],
+        peg: ["peg", "peg ratio"],
+        roe: ["roe", "roe %", "return on equity", "return on equity %"],
+        growth: ["growth", "earnings growth", "eps growth", "eps growth %", "eps growth 3 years %", "earnings growth %"],
+        de: ["de", "debt equity", "debt to equity", "debt/equity", "debt equity ratio"],
+        margin: ["margin", "net margin", "net margin %", "net profit margin", "net profit margin %"],
+        cr: ["cr", "current ratio"],
+        er: ["er", "expense ratio", "expense ratio %"],
+        moat: ["moat", "business advantage estimate"],
+        rnd: ["rnd", "r&d", "r and d", "r&d emphasis"],
+        mom: ["momentum", "momentum estimate"],
+        source: ["source", "source name", "provider"],
+        asOf: ["as of", "as of date", "date", "report date", "period end", "reporting period"]
+      };
+      const CSV_TEMPLATE_HEADERS = [
+        "company", "ticker", "exchange", "asset_type", "pe", "pb", "peg", "roe",
+        "eps_growth", "debt_to_equity", "net_margin", "current_ratio", "expense_ratio",
+        "moat", "rnd", "momentum", "source", "as_of"
+      ];
 
       let watchlist = [];
       let latestCustom = null;
       let storageAvailable = true;
+      let importedCsvRows = [];
       const assetGrid = document.getElementById("asset-grid");
 
       function escapeHTML(value) {
@@ -720,6 +773,153 @@
           '"': "&quot;",
           "'": "&#39;"
         })[char]);
+      }
+
+      function normalizeCsvHeader(value) {
+        return String(value).replace(/^\uFEFF/, "").trim().toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
+      }
+
+      const CSV_HEADER_FIELDS = new Map(
+        Object.entries(CSV_ALIASES).flatMap(([field, aliases]) =>
+          aliases.map((alias) => [normalizeCsvHeader(alias), field])
+        )
+      );
+
+      function parseCsvRecords(text) {
+        const records = [];
+        let record = [];
+        let value = "";
+        let quoted = false;
+        const input = text.replace(/^\uFEFF/, "");
+        for (let index = 0; index < input.length; index += 1) {
+          const character = input[index];
+          if (quoted) {
+            if (character === '"' && input[index + 1] === '"') {
+              value += '"';
+              index += 1;
+            } else if (character === '"') {
+              quoted = false;
+            } else {
+              value += character;
+            }
+          } else if (character === '"' && value === "") {
+            quoted = true;
+          } else if (character === ",") {
+            record.push(value);
+            value = "";
+          } else if (character === "\n" || character === "\r") {
+            if (character === "\r" && input[index + 1] === "\n") index += 1;
+            record.push(value);
+            if (record.some((cell) => cell.trim() !== "")) records.push(record);
+            record = [];
+            value = "";
+          } else {
+            value += character;
+          }
+        }
+        if (quoted) throw new Error("The CSV has an unfinished quoted field.");
+        record.push(value);
+        if (record.some((cell) => cell.trim() !== "")) records.push(record);
+        return records;
+      }
+
+      function parseCsvNumber(raw) {
+        const value = String(raw).trim().replace(/,/g, "").replace(/[₹$%]/g, "").replace(/[xX]$/, "").trim();
+        if (!value || /^(n\/?a|na|null|-)$/i.test(value)) return null;
+        const number = Number(value);
+        return Number.isFinite(number) ? number : null;
+      }
+
+      function parseImportedCsv(text) {
+        const records = parseCsvRecords(text);
+        if (records.length < 2) throw new Error("Add a header row and at least one stock row to the CSV.");
+        const fields = records[0].map((header) => CSV_HEADER_FIELDS.get(normalizeCsvHeader(header)) || null);
+        if (!fields.includes("name") && !fields.includes("ticker")) {
+          throw new Error("The CSV needs a company/name or ticker/symbol column. Use the template for supported headers.");
+        }
+        const numericFields = ["pe", "pb", "peg", "roe", "growth", "de", "margin", "cr", "er", "moat", "rnd", "mom"];
+        const rows = records.slice(1).map((cells) => {
+          const imported = { values: {} };
+          cells.forEach((cell, index) => {
+            const field = fields[index];
+            if (!field || cell.trim() === "") return;
+            if (numericFields.includes(field)) {
+              const number = parseCsvNumber(cell);
+              if (number !== null) imported.values[field] = number;
+            } else {
+              imported[field] = cell.trim();
+            }
+          });
+          imported.name = imported.name || imported.ticker || "";
+          imported.ticker = imported.ticker || "";
+          return imported.name || imported.ticker ? imported : null;
+        }).filter(Boolean);
+        if (!rows.length) throw new Error("No stock rows with a company name or ticker were found.");
+        return rows;
+      }
+
+      function setCsvMessage(message, isError) {
+        const status = document.getElementById("csv-message");
+        status.textContent = message;
+        status.classList.toggle("error", Boolean(isError));
+      }
+
+      function renderCsvRowOptions() {
+        const select = document.getElementById("csv-row-select");
+        const applyButton = document.getElementById("csv-apply-row");
+        select.innerHTML = importedCsvRows.map((row, index) => {
+          const label = [row.name || row.ticker, row.ticker && row.name !== row.ticker ? row.ticker : "", row.exchange]
+            .filter(Boolean).join(" · ");
+          return `<option value="${index}">${escapeHTML(label)}</option>`;
+        }).join("");
+        const multiple = importedCsvRows.length > 1;
+        select.hidden = !multiple;
+        applyButton.hidden = !multiple;
+        if (multiple) {
+          setCsvMessage(`${importedCsvRows.length} stock rows found. Choose one, then apply its available figures.`, false);
+        } else {
+          applyImportedCsvRow(0);
+        }
+      }
+
+      function applyImportedCsvRow(index) {
+        const imported = importedCsvRows[index];
+        if (!imported) return;
+        const numberFields = ["pe", "pb", "peg", "roe", "growth", "de", "margin", "cr", "er", "moat", "rnd", "mom"];
+        document.getElementById("in-name").value = imported.name || imported.ticker;
+        document.getElementById("in-ticker").value = imported.ticker;
+        document.getElementById("in-exchange").value = imported.exchange || "";
+        const type = String(imported.type || "").toLowerCase();
+        document.getElementById("in-type").value = /etf|fund|index/.test(type) ? "ETF" : type === "stock" || !type ? "Stock" : "Other";
+        const diversified = /^(yes|true|1|y)$/i.test(String(imported.diversified || ""));
+        document.getElementById("in-diversified").value = diversified ? "yes" : "no";
+        numberFields.forEach((field) => {
+          document.getElementById("in-" + field).value = Object.prototype.hasOwnProperty.call(imported.values, field)
+            ? imported.values[field]
+            : "";
+        });
+        latestCustom = null;
+        document.getElementById("save-custom").disabled = true;
+        document.getElementById("analysis-output").innerHTML =
+          '<h3>Imported figures are ready to review</h3><p>Check the source, units, and reporting period; fill any blanks before running the educational comparison.</p>';
+        const filled = Object.keys(imported.values).length;
+        const source = imported.source ? ` Source: ${imported.source}.` : "";
+        const asOf = imported.asOf ? ` Reported period/date: ${imported.asOf}.` : "";
+        const judgments = ["moat", "rnd", "mom"].filter((field) => !Object.prototype.hasOwnProperty.call(imported.values, field)).length;
+        const missing = numberFields.filter((field) => !Object.prototype.hasOwnProperty.call(imported.values, field));
+        const missingLabels = missing.map((field) => ({
+          pe: "P/E", pb: "P/B", peg: "PEG", roe: "ROE", growth: "earnings growth",
+          de: "debt/equity", margin: "net margin", cr: "current ratio", er: "expense ratio",
+          moat: "business advantage estimate", rnd: "R&D estimate", mom: "momentum estimate"
+        })[field]);
+        const judgmentNote = judgments
+          ? ` ${judgments} judgment estimate${judgments === 1 ? "" : "s"} still need your input.`
+          : "";
+        setCsvMessage(
+          `${imported.name || imported.ticker}: filled ${filled} numeric field${filled === 1 ? "" : "s"} from the CSV.${source}${asOf}${judgmentNote} Missing fields: ${missingLabels.join(", ") || "none"}. Imported data is not verified.`,
+          false
+        );
+        document.getElementById("analysis-message").textContent = "Review the imported values and complete any blank fields before running analysis.";
       }
 
       function evaluateAsset(asset) {
@@ -844,6 +1044,7 @@
           id: "CUSTOM-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 28),
           name,
           ticker: document.getElementById("in-ticker").value.trim().toUpperCase(),
+          exchange: document.getElementById("in-exchange").value.trim().toUpperCase(),
           type: document.getElementById("in-type").value,
           diversified: document.getElementById("in-diversified").value === "yes",
           sector: "User-entered research",
@@ -873,7 +1074,7 @@
         output.innerHTML = `
           <div class="result-box">
             <span class="section-label">Checklist comparison</span>
-            <h3>${escapeHTML(asset.name)} ${asset.ticker ? "· " + escapeHTML(asset.ticker) : ""}</h3>
+            <h3>${escapeHTML(asset.name)} ${asset.ticker ? "· " + escapeHTML(asset.ticker) : ""}${asset.exchange ? " · " + escapeHTML(asset.exchange) : ""}</h3>
             <p>Highest overlap: <strong>${escapeHTML(topLabel)}</strong> (${evaluation.topScore}% of its simplified thresholds).</p>
             <p style="margin-top:5px"><strong>Research bucket:</strong> ${escapeHTML(evaluation.horizonLabel)}. ${escapeHTML(evaluation.reason)}</p>
             <p class="result-caution"><strong>This is not a recommendation, fair-value estimate, probability, or return forecast.</strong> The comparison only applies the listed app-created thresholds to your input. You are responsible for source verification.</p>
@@ -889,6 +1090,7 @@
         if (!preset) return;
         document.getElementById("in-name").value = preset.name;
         document.getElementById("in-ticker").value = preset.ticker;
+        document.getElementById("in-exchange").value = "";
         document.getElementById("in-type").value = preset.type;
         document.getElementById("in-diversified").value = preset.diversified ? "yes" : "no";
         ["pe", "pb", "peg", "roe", "growth", "de", "margin", "cr", "er", "moat", "rnd", "mom"].forEach((key) => {
@@ -941,6 +1143,7 @@
           id: asset.id,
           name: asset.name,
           ticker: asset.ticker || "",
+          exchange: asset.exchange || "",
           horizon: evaluation.horizon,
           horizonLabel: evaluation.horizonLabel,
           lensName: evaluation.topLensKeys.map((key) => LENSES[key].name).join(" / "),
@@ -976,7 +1179,7 @@
         container.innerHTML = watchlist.length ? watchlist.map((item) => `
           <article class="watch-card">
             <div>
-              <h3>${escapeHTML(item.name)} ${item.ticker ? "· " + escapeHTML(item.ticker) : ""}</h3>
+              <h3>${escapeHTML(item.name)} ${item.ticker ? "· " + escapeHTML(item.ticker) : ""}${item.exchange ? " · " + escapeHTML(item.exchange) : ""}</h3>
               <p>${escapeHTML(item.lensName)} · ${escapeHTML(item.horizonLabel)} · ${escapeHTML(item.score)}% checklist overlap at save time</p>
               <p>Saved ${escapeHTML(new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(item.savedAt)))}</p>
             </div>
@@ -1029,6 +1232,36 @@
       });
       document.querySelectorAll("[data-preset]").forEach((button) => {
         button.addEventListener("click", () => fillPreset(button.dataset.preset));
+      });
+      document.getElementById("csv-file").addEventListener("change", async (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        importedCsvRows = [];
+        document.getElementById("csv-row-select").hidden = true;
+        document.getElementById("csv-apply-row").hidden = true;
+        try {
+          if (file.size > 5 * 1024 * 1024) throw new Error("Choose a CSV smaller than 5 MB.");
+          importedCsvRows = parseImportedCsv(await file.text());
+          renderCsvRowOptions();
+        } catch (error) {
+          setCsvMessage(error.message || "The CSV could not be read.", true);
+        } finally {
+          event.target.value = "";
+        }
+      });
+      document.getElementById("csv-apply-row").addEventListener("click", () => {
+        applyImportedCsvRow(Number(document.getElementById("csv-row-select").value));
+      });
+      document.getElementById("csv-template").addEventListener("click", () => {
+        const blob = new Blob([CSV_TEMPLATE_HEADERS.join(",") + "\r\n"], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "sagefolio-import-template.csv";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
       });
       document.getElementById("analysis-form").addEventListener("submit", (event) => {
         event.preventDefault();
