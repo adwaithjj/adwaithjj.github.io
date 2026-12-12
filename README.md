@@ -15,4 +15,4 @@ The app features explainable Buffett-, Lynch-, and Bogle-inspired lenses, long- 
 - Journal entries are stored in the browser's local storage on the current device; they are not sent to a server.
 - Horizon labels and philosophy checklists are educational organizing tools, not personalized advice or recommended holding periods.
 
-SageFolio is a rule-based educational comparison tool with six simplified philosophy lenses, a user-entered analyzer, a browser-local review list, manual, and risk reflection. Its preset values are fictional; it has no live market feed and does not provide personalized advice or recommended allocations.
+SageFolio is a rule-based educational comparison tool with six simplified philosophy lenses, a user-entered analyzer, local CSV import for financial figures, a browser-local review list, manual, and risk reflection. CSV files are read in the browser and are not uploaded or independently verified. Its preset values are fictional; it has no live market feed and does not provide personalized advice or recommended allocations.
